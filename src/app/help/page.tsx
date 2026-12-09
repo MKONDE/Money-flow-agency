@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 export default async function HelpPage() {
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
   const supabase = configured ? await createClient() : null;
-  const { data: { user } = { user: null } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
+  const authResult = supabase ? await supabase.auth.getUser() : null;
+  const user = authResult?.data.user ?? null;
 
   const { data: tickets } = user && supabase
     ? await supabase.from("support_tickets").select("id,reference_code,subject,status,created_at").eq("requester_id", user.id).order("created_at", { ascending: false }).limit(20)
