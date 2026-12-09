@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import AdminWorkspace from "./AdminWorkspace";
 import AgentApplicationReview from "./AgentApplicationReview";
 import GlobalPresenceWorkspace from "./GlobalPresenceWorkspace";
 
@@ -24,12 +23,10 @@ export default async function AdminPortalPage() {
     </div></div></section>;
   }
 
-  const [{ count: pending }, { count: verified }, { count: suspended }, { data: requests, error: requestsError }, { data: agents, error: agentsError }, { data: representatives }, { data: offices }, { data: agentLocations }, { data: applications, error: applicationsError }] = await Promise.all([
+  const [{ count: pending }, { count: verified }, { count: suspended }, { data: representatives }, { data: offices }, { data: agentLocations }, { data: applications, error: applicationsError }] = await Promise.all([
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "verified"),
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "suspended"),
-    supabase.from("service_requests").select("id,reference_code,service_type,request_mode,request_status,amount,currency,customer_note,created_at,assigned_agent_id").eq("demo_only", true).order("created_at", { ascending: false }).limit(100),
-    supabase.from("agent_profiles").select("id,brand_name,city,region,country_code,status").eq("status", "verified").order("brand_name").limit(200),
     supabase.from("country_representatives").select("id,country_code,display_name,title,public_city,public_phone,public_email,verification_status,status,show_publicly").order("created_at",{ascending:false}),
     supabase.from("country_offices").select("id,country_code,office_name,office_type,city,public_address,public_phone,verification_status,status,show_publicly").order("created_at",{ascending:false}),
     supabase.from("agent_location_profiles").select("id,agent_id,country_code,region,district,city,ward,neighbourhood,service_address,location_type,service_areas,public_listing_consent,review_status").order("created_at",{ascending:false}).limit(200),
@@ -50,12 +47,6 @@ export default async function AdminPortalPage() {
       <p className="form-note">Review pending applicants, record a decision reason and an internal evidence reference. Approval verifies the listing only; it never enables financial transactions.</p>
       {applicationsError ? <p className="form-error">Applications could not be loaded. Check whether the MFA migrations have been applied.</p> :
         <AgentApplicationReview applications={applications ?? []} />}
-    </div>
-    <div className="content-card" style={{ marginTop: 22 }}>
-      <h2 style={{ fontSize: 24 }}>Customer service requests</h2>
-      <p className="form-note">Review incoming demo requests and assign them to verified agents. Assignment does not execute a payment or bank transfer.</p>
-      {requestsError || agentsError ? <p className="form-error">Data could not be loaded. Check Supabase permissions and try again.</p> :
-        <AdminWorkspace initialRequests={requests ?? []} agents={agents ?? []} />}
     </div>
     <div className="content-card" style={{ marginTop: 22 }}>
       <h2 style={{ fontSize: 24 }}>Global Representation & Country Offices</h2>
