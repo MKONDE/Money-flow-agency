@@ -14,7 +14,8 @@ export function CustomerRegistrationForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const password = String(form.get("password") ?? "");
     const confirm = String(form.get("confirm_password") ?? "");
     if (password.length < 10) { setError("Password must contain at least 10 characters."); setBusy(false); return; }
@@ -45,7 +46,7 @@ export function CustomerRegistrationForm() {
         router.refresh();
       } else {
         setMessage("Registration submitted. Check your email to confirm your account, then sign in to open your Customer Dashboard.");
-        (event.currentTarget as HTMLFormElement).reset();
+        formElement.reset();
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Registration could not be completed.");
