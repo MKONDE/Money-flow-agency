@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import AgentApplicationReview from "./AgentApplicationReview";
 import GlobalPresenceWorkspace from "./GlobalPresenceWorkspace";
+import SupportTicketAdminQueue from "./SupportTicketAdminQueue";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export default async function AdminPortalPage() {
     </div></div></section>;
   }
 
-  const [{ count: pending }, { count: verified }, { count: suspended }, { data: representatives }, { data: offices }, { data: agentLocations }, { data: applications, error: applicationsError }] = await Promise.all([
+  const [{ count: pending }, { count: verified }, { count: suspended }, { data: representatives }, { data: offices }, { data: agentLocations }, { data: applications, error: applicationsError }, { data: supportTickets, error: supportTicketsError }] = await Promise.all([
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "verified"),
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "suspended"),
@@ -41,6 +42,11 @@ export default async function AdminPortalPage() {
       {[[ "Pending applications", pending ?? 0 ], [ "Verified agents", verified ?? 0 ], [ "Suspended agents", suspended ?? 0 ]].map(([label, value]) =>
         <div className="portal-tile" key={String(label)}><strong>{label}</strong><span style={{ fontSize: 30, fontWeight: 800, color: "var(--ink)" }}>{value}</span></div>
       )}
+    </div>
+    <div className="content-card" style={{ marginTop: 22 }}>
+      <h2 style={{ fontSize: 24 }}>Customer Support & Complaints</h2>
+      <p className="form-note">Live customer support queue. Update the case status; customers can see only their own requests. Super Admin AAL2 is required for this workspace.</p>
+      {supportTicketsError ? <p className="form-error">Support queue could not be loaded. Check the support_tickets migration and RLS.</p> : <SupportTicketAdminQueue initial={supportTickets ?? []} />}
     </div>
     <div className="content-card" style={{ marginTop: 22 }}>
       <h2 style={{ fontSize: 24 }}>Agent application verification</h2>
