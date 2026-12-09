@@ -4,42 +4,44 @@ Date: 2026-12-09
 Repository: MKONDE/Money-flow-agency  
 Branch: feature/agent-trust-capital-commission-v1
 
-## Confirmed DEMO remnants
+## Confirmed DEMO remnants and remediation
 
-A branch-level source inspection found the previous DEMO removal was incomplete:
+1. Customer service requests: the old route created `MFA-DEMO-...` references and inserted `demo_only=true`. The route now redirects to Help & Support and the demo component has been removed.
+2. Customer transactions: the former workspace inserted `simulation_only=true`. The route now displays an inactive notice and the simulation-only creation component has been removed.
+3. Bank-to-bank transfer: `/send-money/bank-transfer` generated a fake `MFA-DEMO` receipt and simulated a transfer. It now redirects to Services; MFA does not execute bank transfers.
+4. Customer dashboard: no longer presents simulation-only transaction creation or demo requests as live services.
+5. Database: migration `20261101130000_mfa_agent_trust_capital_commission_tables.sql` enforces `simulation_only = true`. This is a deliberate safety barrier until a separately reviewed tracking-only data model exists.
+6. Legacy hardening migration references historical `service_requests` / `service_request_events` objects. Retain it as migration history; do not replay, edit, or delete it without verified backup and schema reconciliation.
 
-1. `src/app/my-requests/page.tsx` still advertised “Create a demo request”.
-2. `src/app/my-requests/CustomerRequests.tsx` generated `MFA-DEMO-...` references, inserted `demo_only=true`, and displayed demo success messages.
-3. `src/app/transactions/page.tsx` and its workspace created tracking records with `simulation_only=true`.
-4. The transaction migration `20261101130000_mfa_agent_trust_capital_commission_tables.sql` enforces `simulation_only = true` with a database CHECK constraint. Therefore the existing customer transaction creation flow is not a real non-demo workflow, even though it is described as tracking-only.
-5. The legacy hardening migration `20261101134000_mfa_legacy_demo_request_security_hardening.sql` still references old `service_requests` / `service_request_events` objects. It is retained as migration history and must not be replayed or removed without backup and schema reconciliation.
+## Changes made in this cleanup
 
-## Branch-only corrective changes
+- Disabled the fake bank-transfer receipt page.
+- Removed the old simulation-only customer transaction creation component.
+- Removed the old demo service-request component and disabled its route.
+- Updated Customer Dashboard copy to accurately describe unavailable functionality.
+- Agent transaction list remains limited to records assigned through the existing guarded workflow; current DB constraint prevents creating non-simulation transactions.
 
-- The old customer demo-request route now redirects to Help & Support.
-- The DEMO request creation component is removed from the active branch.
-- The customer transaction page now shows a clear inactive notice instead of creating simulation-only records.
-- The customer dashboard no longer describes demo requests or simulation-only transaction records as live services.
-- Agent/admin trust, capital, commission, CFG supply and agent application workflows are not intentionally removed by this cleanup.
+## Not yet enabled / not claimed complete
 
-## Important limitations
-
+- No real customer service-request workflow is enabled yet.
+- No real transaction execution, money transfer, custody, escrow, or commission payout is an MFA feature.
+- Transaction tracking is not currently open for customer-created records because the schema still enforces simulation-only rows.
+- Dedicated notifications and customer dispute ownership/RLS have not been fully verified.
 - Existing database demo rows have NOT been deleted.
-- No database schema, migration history, RLS policy or production data was changed.
-- The simulation-only database constraint remains. Do not enable real customer transaction creation until a reviewed additive migration and access-control tests are completed.
-- Notifications are not yet a dedicated notification module.
-- Customer-specific disputes and service-request ownership remain unverified against live RLS.
-- The transaction tracking page is intentionally paused, not falsely represented as live.
+- No database schema, migration history, RLS policy or production data was changed in this cleanup.
 
-## Repository integrity warning
+## Repository and CI gates
 
-GitHub compare reports the working branch is 267 commits ahead and 7 commits behind `main` (diverged). Do not merge this branch or deploy it until the divergence is reviewed and reconciled. Existing PR #2 remains Draft.
+- Branch: `feature/agent-trust-capital-commission-v1`
+- PR #2 remains Draft and unmerged.
+- CI run 48354364990 passed for an earlier cleanup commit; this final cleanup requires a fresh CI run.
+- Branch compare against main: diverged, 272 commits ahead and 7 behind. Do not merge or deploy until divergence is reviewed and reconciled.
 
-## Safety gates
+## Next safety gates
 
-1. Confirm a verified database backup/restore point.
-2. Reconcile actual live schema and migration history without blindly replaying migrations.
-3. Design the real non-demo service-request and tracking data model.
-4. Add customer/agent/admin RLS and adversarial role-isolation tests.
-5. Run typecheck, lint, production build and browser QA on the final branch head.
+1. Verify and retain a database backup/restore point.
+2. Read-only reconcile live schema and migration history; never blindly replay migrations.
+3. Design real non-demo service requests and a tracking-only transaction model, separate from payment execution.
+4. Review RLS for customer, agent and admin; test privilege escalation and cross-account isolation.
+5. Run typecheck, lint, production build, and browser QA on the final branch head.
 6. Keep production deployment and main merge blocked pending owner approval.
