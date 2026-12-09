@@ -104,7 +104,8 @@
 - [x] Database input constraints and guarded status transitions.
 - [x] Private trigger functions and immutable history/ledger.
 - [x] Rate limit for customer tracking record creation.
-- [x] Legacy demo service request SECURITY INVOKER/RLS hardening migration.
+- [x] Legacy demo service-request workflow removed from Agent and Admin portals; legacy database objects are isolated pending backup-first retirement.
+- [x] Tracking-only MFA transaction workflow remains the sole transaction interface; it is not a payment simulation or money-movement feature.
 - [ ] Enable leaked password protection in Supabase Auth.
 - [ ] Complete security advisor recheck after staging migrations.
 - [ ] Secret scan, dependency advisory triage and adversarial access tests.
@@ -164,3 +165,8 @@ Before applying them to the live MFA project, reconcile the three missing operat
 - [ ] Complete country-specific legal, privacy, AML/KYC, consumer-protection and agent-agreement review before any live pilot.
 
 **Release hold:** These are staging and sandbox gates only. No live payment execution, customer deposit/withdrawal, custody, escrow, commission payout, production deployment or merge is authorized by this checklist. The existing tracking-only constraints remain mandatory until separate approval and a reviewed implementation phase.
+
+
+## Owner direction — remove DEMO workflows
+
+The owner has directed that DEMO pages, labels, sample service-request workflows and demo transaction flows must not appear as product functionality. The legacy `service_requests` UI and its Agent/Admin assignment components are removed from the active portals. The historical hardening migration is retained temporarily because it references existing live-schema objects; do not delete legacy database rows or tables until the restored project is healthy, a verified backup exists, and migration history/schema dependencies have been reconciled. MFA's actual V1 transaction module remains tracking-only and cannot receive, hold, transfer or pay out money. No demo success states or fabricated records are permitted.
