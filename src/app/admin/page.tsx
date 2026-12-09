@@ -31,7 +31,8 @@ export default async function AdminPortalPage() {
     supabase.from("country_representatives").select("id,country_code,display_name,title,public_city,public_phone,public_email,verification_status,status,show_publicly").order("created_at",{ascending:false}),
     supabase.from("country_offices").select("id,country_code,office_name,office_type,city,public_address,public_phone,verification_status,status,show_publicly").order("created_at",{ascending:false}),
     supabase.from("agent_location_profiles").select("id,agent_id,country_code,region,district,city,ward,neighbourhood,service_address,location_type,service_areas,public_listing_consent,review_status").order("created_at",{ascending:false}).limit(200),
-    supabase.from("agent_profiles").select("id,brand_name,agent_type,status,country_code,region,city,phone,public_email,description,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(100)
+    supabase.from("agent_profiles").select("id,brand_name,agent_type,status,country_code,region,city,phone,public_email,description,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(100),
+    supabase.from("support_tickets").select("id,reference_code,subject,description,status,created_at,requester_id").order("created_at", { ascending: false }).limit(100)
   ]);
 
   return <section className="content-section"><div className="container">
