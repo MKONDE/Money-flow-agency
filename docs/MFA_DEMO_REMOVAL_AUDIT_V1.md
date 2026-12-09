@@ -23,10 +23,12 @@ Branch: feature/agent-trust-capital-commission-v1
 
 ## Not yet enabled / not claimed complete
 
-- No real customer service-request workflow is enabled yet.
+- Real customer support tickets are enabled in the application layer using the existing `support_tickets` table and its requester/admin RLS policies. This is a support case workflow, not a financial transaction or agent service fulfilment workflow.
+- A separate agent-assigned service-request fulfilment workflow is not enabled.
 - No real transaction execution, money transfer, custody, escrow, or commission payout is an MFA feature.
 - Transaction tracking is not currently open for customer-created records because the schema still enforces simulation-only rows.
 - Dedicated notifications and customer dispute ownership/RLS have not been fully verified.
+- Support-ticket UI changes are committed but have not yet passed a fresh CI run or live browser/database test.
 - Existing database demo rows have NOT been deleted.
 - No database schema, migration history, RLS policy or production data was changed in this cleanup.
 
@@ -34,14 +36,14 @@ Branch: feature/agent-trust-capital-commission-v1
 
 - Branch: `feature/agent-trust-capital-commission-v1`
 - PR #2 remains Draft and unmerged.
-- CI run 48354364990 passed for an earlier cleanup commit; this final cleanup requires a fresh CI run.
-- Branch compare against main: diverged, 272 commits ahead and 7 behind. Do not merge or deploy until divergence is reviewed and reconciled.
+- No GitHub Actions run is currently associated with the latest commit (`fa2a57c`).
+- Branch compare against main: diverged, 281 commits ahead and 7 behind. Do not merge or deploy until divergence is reviewed and reconciled.
 
 ## Next safety gates
 
 1. Verify and retain a database backup/restore point.
 2. Read-only reconcile live schema and migration history; never blindly replay migrations.
-3. Design real non-demo service requests and a tracking-only transaction model, separate from payment execution.
+3. Design the agent-assigned service-request fulfilment workflow and a tracking-only transaction model, separate from payment execution.
 4. Review RLS for customer, agent and admin; test privilege escalation and cross-account isolation.
 5. Run typecheck, lint, production build, and browser QA on the final branch head.
 6. Keep production deployment and main merge blocked pending owner approval.
