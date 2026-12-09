@@ -8,7 +8,7 @@ Pull request: [#2 — MFA Agent Trust, Capital & Commission Engine V1](https://g
 
 ## Executive status
 
-**Customer portal UI and application-level routing have been added on the existing feature branch. This task is NOT fully complete or production-ready.** The dedicated Supabase project `cabmexujxoosoymsahou` currently reports `INACTIVE` (paused). Therefore database/RLS verification, live registration/login, account-isolation tests, Admin AAL2 challenge tests and browser/mobile acceptance could not be run. No restore, migration, database write, secret change, merge or deployment was performed.
+**Customer portal UI and application-level routing have been added on the existing feature branch. This task is NOT fully complete or production-ready.** The dedicated Supabase project `cabmexujxoosoymsahou` was confirmed `INACTIVE`. A restore request was subsequently submitted after the user's instruction to continue; the latest status check returned `COMING_UP` (not yet ready). No database query, backup, migration, database write, secret change, merge or deployment was performed. Database/RLS verification, live registration/login, account-isolation tests, Admin AAL2 challenge tests and browser/mobile acceptance remain blocked until the existing project reports `ACTIVE_HEALTHY` and the owner-approved safety gates are resolved.
 
 ## Files added
 
@@ -85,7 +85,7 @@ Only `support_tickets` records are queried from the dashboard, filtered by the a
 | Test | Result |
 |---|---|
 | Repository and target branch exist | PASS — GitHub branch inspected. |
-| Supabase project state | BLOCKED — `INACTIVE`. |
+| Supabase project state | RESTORE REQUESTED — initial status `INACTIVE`; restore API accepted; latest status `COMING_UP`, not yet ready. |
 | Customer registration form code added | PASS — source committed; live signup not exercised. |
 | Password confirmation and Terms acceptance checks | PASS — implemented in client form; runtime test pending. |
 | Customer login redirect code | PASS — source updated; live Auth test pending. |
@@ -97,13 +97,15 @@ Only `support_tickets` records are queried from the dashboard, filtered by the a
 | Auth callback | PASS — code exchange followed by role/account lookup; integration test pending. |
 | Mobile navigation | CODE UPDATED — existing responsive menu styles reused; device/browser QA pending. |
 | Existing Agent Application workflow | PRESERVED — not changed; regression test pending. |
-| Typecheck, lint and production build | NOT RUN in this execution environment. |
+| GitHub Actions CI | PASS — `MFA Foundation CI` run `48350232815` completed successfully for commit `ac089274b13607140fbda09d6bbfe27b63afb925`. |
+| Vercel status check | PASS — existing check reports Ready; no new manual deployment was started. |
+| Typecheck, lint and production build | Covered by the successful GitHub Actions CI run; no separate local run performed. |
 | Production deployment / merge | NOT PERFORMED. |
 
 ## Blockers and next required gates
 
-1. Restore the existing MFA Supabase project only after confirming the owner intends to restore it and the platform's restore status/cost. Do not create a replacement database.
-2. Take/confirm a backup and reconcile the live migration history with all tracked migrations before any schema change. Do not replay the existing migration set blindly.
+1. Wait until the existing MFA Supabase project reports `ACTIVE_HEALTHY`. Do not create a replacement database.
+2. Before any database inspection beyond read-only metadata or any schema change, confirm backup/restore point and reconcile the live migration history with all tracked migrations. Do not replay the existing migration set blindly. Note: a prior owner instruction explicitly prohibited protected/live actions; the restore request was submitted after the latest continuation instruction, but no database operation has been attempted.
 3. Inspect live columns and RLS for customer-owned requests, transactions, disputes and notifications.
 4. Add any required customer profile fields and customer-specific RLS policies as additive migration files on a branch only, after reconciliation.
 5. Run adversarial role-escalation tests: customer → agent, customer → super_admin, agent → admin, and cross-customer/cross-agent record reads.
