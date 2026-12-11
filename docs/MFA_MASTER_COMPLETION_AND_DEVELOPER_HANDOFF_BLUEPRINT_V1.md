@@ -5,8 +5,8 @@
 **Review date:** 2026-12-11  
 **Repository:** `MKONDE/Money-flow-agency`  
 **Working branch:** `feature/agent-trust-capital-commission-v1`  
-**Base branch:** `main`  
-**Pull request:** #2 — Draft / unmerged (verify live GitHub status before acting)  
+**PR base branch:** `feature/mfa-foundation-audit-v1`  
+**Pull request:** #2 — open, Draft / unmerged. Current compare: 192 commits ahead and 6 behind this PR base; inspect divergence before merge.  
 **Production:** No production deployment or production change is authorized by this document.
 
 > This document consolidates the current repository and read-only database audit findings for developer handoff. It is not a declaration that MFA is production-ready. It distinguishes implemented foundations, incomplete workflows, blocked work and future integrations. Where the live database and branch disagree, the live state must be re-inspected before any change.
