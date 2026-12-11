@@ -57,7 +57,7 @@ export default async function AgentsPage({searchParams}:{searchParams:Promise<{c
  }
 
  const badgeMap=new Map(badges.map(b=>[b.agent_id,b]));
- return <><section className="page-hero"><div className="container"><div className="section-kicker">GLOBAL AGENT NETWORK</div><h1>Find local support.<br/><em>Connect with an agent.</em></h1><p>Search independent agent profiles by country, city and business name. Public contact information appears only when the agent has opted in.</p></div></section>
+ return <><section className="page-hero"><div className="container"><div className="section-kicker">GLOBAL AGENT NETWORK</div><h1>Find local support.<br/><em>Connect with an agent.</em></h1><p>Search approved independent agent profiles by country, city and business name. This directory shows public profile details only; it does not publish private contact information.</p></div></section>
  <section className="content-section"><div className="container">
   <form method="get" className="content-card" style={{marginBottom:24}}><div className="form-grid">
    <div className="field"><label htmlFor="q">Agent or business name</label><input id="q" name="q" defaultValue={params.q??""} placeholder="Search by name"/></div>
