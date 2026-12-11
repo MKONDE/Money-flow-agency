@@ -276,4 +276,69 @@ Required validation: SQL parse / lint, disposable DB migration test, RLS adversa
 8. Run full test matrix and update developer handoff pack.
 9. Request separate owner approval before applying anything to live Supabase or production.
 
+
+## 13. Database Pre-Migration Audit — 2026-12-11 (read-only)
+
+Project status was rechecked as ACTIVE_HEALTHY on PostgreSQL 17.11.0.011, EU Central. Live migration history still contains 13 entries and ends at 20261101104628. No migration was applied.
+
+### Exact live schema findings
+
+- `agent_profiles`: RLS enabled; primary key `id`; unique `user_id` and `slug`; `payment_networks text[] NOT NULL DEFAULT '{}'`; `status` check allows pending / verified / suspended / rejected; `transaction_enabled boolean NOT NULL DEFAULT false`.
+- `payment_partners`: RLS enabled; primary key `id`; checks constrain integration_mode to directory_only / hosted_handoff / api_sandbox / api_production and approval_status to pending / under_review / approved / suspended. No country/category unique constraint was found.
+- `partner_services`: RLS enabled; primary key `id`; unique `(partner_id, service_code, country_code)`; FK to payment_partners with ON DELETE RESTRICT; `enabled DEFAULT false`; `demo_available DEFAULT true`.
+- `partner_confirmations`: RLS enabled; primary key `id`; request and partner FKs use ON DELETE RESTRICT; `confirmation_type DEFAULT 'demo'` and check permits demo / provider_callback / manual_reference.
+- `public_agent_directory`: RLS enabled; primary key and FK to agent_profiles(id) with ON DELETE CASCADE. Live columns are limited to id, brand_name, description, country_code, region, city, services, languages, logo_url, synced_at. It does not have payment_networks, is_online, public_phone or public_email.
+- `service_requests`: RLS enabled; unique reference_code; indexes on requester+created, assigned_agent+status+created, and partner_service_id. Important: the live CHECK constraint requires `demo_only = true`, and customer INSERT RLS also requires `demo_only = true`. This is a hard blocker for treating this workflow as a real/non-demo service workflow. Do not remove or alter this check without a separately approved product/security design.
+- No `mfa_agent_payment_methods` or `mfa_agent_payment_method_events` tables currently exist.
+
+### Live row inventory
+
+Read-only COUNT(*) checks returned zero rows for:
+- partner_services where demo_available = true
+- partner_confirmations where confirmation_type = 'demo'
+- service_requests where demo_only = true
+- service_requests where demo_only = false
+
+These are counts only; no row data was exposed or changed. Defaults and CHECK constraints still preserve legacy DEMO behavior even though these four inventories currently return zero.
+
+### RLS policy findings
+
+- `agent_profiles`: owner update policy uses both USING and WITH CHECK for user_id = auth.uid(); admin-or-owner read policy allows super_admin or owner.
+- `payment_partners`: admin ALL and approved-provider read policies check private.current_mfa_role()='super_admin' but do not require AAL2 in the policy expression.
+- `partner_services`: admin ALL and enabled-service read policies likewise do not require AAL2 in the policy expression.
+- `partner_confirmations`: admin ALL policy is role-only; participant read derives access through the associated service request and its requester/assigned agent.
+- `business_partners`: admin ALL policy is role-only.
+- `public_agent_directory`: public SELECT policy uses true.
+- `service_requests`: customer insert requires requester_id=auth.uid(), assigned_agent_id IS NULL, request_status='submitted', demo_only=true; read policy allows requester, Super Admin, or assigned agent; admin update policy checks role only.
+- RLS is enabled on these tables, but FORCE ROW LEVEL SECURITY is false. This is not automatically a defect for Supabase's privileged service roles, but table-owner/BYPASSRLS behavior must be considered in security tests.
+
+### Functions and trigger security
+
+- `private.current_mfa_role()`: SECURITY DEFINER, owner postgres, fixed empty search_path, EXECUTE granted to authenticated (and postgres); reads role by auth.uid().
+- A separate `public.current_mfa_role()` also exists as SECURITY DEFINER with search_path=public; its ACL reports postgres and service_role only. Do not call it from client policies.
+- `public.sync_public_agent_directory()`: SECURITY DEFINER, owner postgres, fixed empty search_path; ACL reports postgres and service_role. Current body copies only the existing safe directory fields for verified agents and deletes directory row when agent is not verified.
+- `public.set_updated_at()`: SECURITY INVOKER (not SECURITY DEFINER), search_path=public; execute ACL includes PUBLIC/anon/authenticated/service_role. It is a trigger helper; review exposure only if called directly.
+- `agent_profiles` has BEFORE UPDATE updated_at trigger and AFTER INSERT/UPDATE public-directory sync trigger.
+
+### Table and column privileges
+
+- The full table grant inventory includes broad table-level privileges on some provider/public tables for anon and authenticated. RLS currently limits row access, but least-privilege grants should be tightened only after mapping actual API/client read paths.
+- Column-level privilege inventory is extensive and was inspected. Do not apply blanket REVOKE statements; preserve required SELECT/INSERT/UPDATE column grants and verify each dependent application query.
+- For the new private methods table, explicitly grant only the minimum operations after RLS policies and safe projections are finalized. Never grant anon access to the private base table.
+
+### Backup / restore gate
+
+The connected Supabase toolset exposed project status, migrations, schema/table inspection and SQL inspection, but no project backup inventory or restore-point verification action. Therefore backup availability and restore readiness remain **UNVERIFIED**. A project status of ACTIVE_HEALTHY is not proof of a backup. Obtain and verify a provider dashboard backup/PITR restore point and document the restore procedure before any live schema change.
+
+### Audit conclusion / blockers
+
+1. Do not implement payment-method account identifiers until server-side encryption and key management are selected and tested.
+2. Do not treat service_requests as live non-demo workflow: its CHECK and RLS require demo_only=true.
+3. Do not replay migration 20261101133000 wholesale; live directory shape and sync function differ.
+4. Review provider/admin RLS for AAL2 enforcement and exact grants, but only after application access paths are mapped.
+5. Backup/restore point remains unverified.
+6. The four legacy DEMO row counts are zero, but schema defaults/checks remain; no cleanup or schema changes are authorized.
+
+No SQL writes, DDL, grants, policy changes, migrations, data edits, deletions, or production changes were performed during this audit.
+
 End of draft. No live database command or production mutation is authorized by this document.
