@@ -84,11 +84,10 @@ The foundation migration does not have an exact filename match: live history say
 | 20261101102331 / mfa_agent_profile_read_policy_consolidation_v1 | `20261101104500_mfa_agent_profile_read_policy_consolidation_v1.sql` | Name matches, timestamp differs. Compare exact SQL and policy state. |
 | 20261101104628 / mfa_agent_application_review_rpc_v1 | `20261101120000_mfa_agent_verification_workflow.sql` | Related workflow concept but different timestamp/name. Not proven equivalent; inspect live function body against both artifacts. |
 
-## 6. Branch-only later migrations
+## 6. Branch files without exact live versions — corrected classification
 
-The following branch migration files are not listed in the 13 live applied-history records:
+There are **14 branch files without an exact timestamp-version match**. This is not the same as saying all 14 are new: six have plausible semantic counterparts in the live history and require source-level equivalence checks. The remaining eight have no clearly matching live migration record:
 
-- `20261101120000_mfa_agent_verification_workflow.sql`
 - `20261101130000_mfa_agent_trust_capital_commission_tables.sql`
 - `20261101131000_mfa_agent_trust_capital_commission_rls.sql`
 - `20261101131500_mfa_partner_admin_aal2.sql`
@@ -98,7 +97,9 @@ The following branch migration files are not listed in the 13 live applied-histo
 - `20261101135000_mfa_agent_cfg_supply_activation_gate.sql`
 - `20261101136000_mfa_direct_agent_referral_commission_v1.sql`
 
-Do not assume these have been applied live. The catalog snapshot confirms the public directory currently contains only the base projection columns and is a table. The branch-only online-presence migration must therefore not be treated as live state without further proof.
+The branch file `20261101120000_mfa_agent_verification_workflow.sql` is a **candidate counterpart**, not an exact match, for live record `20261101104628 / mfa_agent_application_review_rpc_v1`. Its SQL and the live function definition must be compared before it can be treated as applied.
+
+Do not assume any of these eight unmatched later migrations have been applied live. The live catalog snapshot confirms the public directory currently contains only the base projection columns and is a table. The branch-only online-presence migration must therefore not be treated as live state without further proof.
 
 ## 7. Source SQL observations from selected files
 
@@ -139,3 +140,57 @@ No production migration, migration-history repair, grant change, merge, or deplo
 ## 9. Safety boundary
 
 This reconciliation used only migration-list and repository-read operations. No SQL migration, DDL, DML, grant, policy, Auth, or deployment operation was performed. The feature PR remains Draft/unmerged.
+
+
+## 10. Object-level review of the branch-only migration set
+
+This section records source-level intent from the current branch SQL and the live catalog snapshot. It does not claim that any branch-only migration has been applied.
+
+| Branch migration | Main objects/effects in source | Live evidence / current disposition | Risk before any application |
+|---|---|---|---|
+| 20261101130000 trust/capital/commission tables | Creates country settings, trust badges/history, capital tiers/profiles, guarantees, tracking transactions/status/disputes, escrow-readiness metadata, commission rules/entries, financial audit events | These core MFA tables were absent from the inspected live public-table inventory. Pending. | High: new data model, FK dependencies, RLS and product-boundary checks. |
+| 20261101131000 trust/capital/commission RLS | Enables RLS and defines policies across the above tables | Cannot be validated independently while target tables are absent. Pending with table migration. | High: must test anon, owner, unrelated user, verified agent and AAL2 admin paths. |
+| 20261101131500 partner admin AAL2 | Replaces partner-admin policy with AAL2-gated policy | Live policy definition and actual admin flows require re-check. Pending. | Medium/high: can unintentionally block partner administration or permit over-broad access. |
+| 20261101132000 trust/capital/commission workflows | Private trigger functions and triggers for badge seeding/guarding, capital declarations and guarantee review | Target tables are absent from inspected live inventory. Pending. | High: trigger ordering, SECURITY DEFINER ownership/search_path, and bypass paths require adversarial tests. |
+| 20261101133000 public directory online presence | Adds consent, online-presence, payment-network and public-contact columns; changes sync function and triggers | Live `public_agent_directory` currently has only `id, brand_name, description, country_code, region, city, services, languages, logo_url, synced_at`. These new columns are not present. Pending. | High: schema incompatibility and personal-contact privacy exposure; do not apply wholesale. |
+| 20261101134000 legacy demo request security hardening | Adds private update guard; changes agent RPC to SECURITY INVOKER; narrows grants and policies for service requests/events | Live legacy RPC is SECURITY DEFINER; source migration has not been applied according to live migration history. | High: requires tests for agent status transitions, admin AAL2, trigger interaction, SELECT policy needed by UPDATE, and exact column grants. |
+| 20261101135000 CFG supply activation gate | Creates CFG supply declaration/history tables, RLS and private history function | Not present in inspected live table inventory. Pending. This is evidence/activation-gate metadata only; it must not create a wallet, balance, transfer or custody feature. | High: ownership, proof review, audit immutability and strict separation from CFG infrastructure. |
+| 20261101136000 direct-agent referral commission | Adds referral attribution fields, code generation/guard/capture triggers and indexes | Live schema/function/trigger state must be checked; migration history does not list it. Pending. | High: referral attribution must be immutable after qualifying events; commission remains non-payable and must not imply settlement. |
+
+### 10.1 Six semantic counterpart candidates — not yet proven equivalent
+
+| Live migration record | Branch candidate | Evidence needed |
+|---|---|---|
+| 20261031140915 / mfa_foundation_v1 | 202610310001_mfa_foundation.sql | Original applied SQL or normalized DDL for tables, constraints, triggers, indexes, RLS and grants. |
+| 20261101100622 / mfa_agent_public_directory_privacy_v1 | 20261101100600_mfa_agent_public_directory_privacy_v1.sql | Exact view definition, security-barrier/security-invoker properties, grants and agent-profile policy state. |
+| 20261101100653 / mfa_agent_public_directory_materialized_privacy_v1 | 20261101100700_mfa_agent_public_directory_materialized_privacy_v1.sql | Exact table columns, RLS, sync function, trigger and backfill behavior. |
+| 20261101102303 / mfa_rls_policy_consolidation_global_presence_v1 | 20261101103000_mfa_rls_policy_consolidation_global_presence_v1.sql | Exact policy names, grants/revokes and role access. |
+| 20261101102331 / mfa_agent_profile_read_policy_consolidation_v1 | 20261101104500_mfa_agent_profile_read_policy_consolidation_v1.sql | Exact SELECT policies and user/admin visibility tests. |
+| 20261101104628 / mfa_agent_application_review_rpc_v1 | 20261101120000_mfa_agent_verification_workflow.sql | Full live function body, owner, SECURITY mode, search_path, ACL, AAL2/role checks and audit side effects. |
+
+### 10.2 Three live-only migration artifacts to recover
+
+These records exist in live history but no clearly corresponding SQL file was found in the 18-file branch directory:
+
+- `20261101033516_mfa_send_receive_requests_v1`
+- `20261101033526_mfa_request_workflow_fk_indexes`
+- `20261101033713_mfa_agent_request_status_rpc`
+
+Recover their original SQL from the source deployment, CI artifact, old commit, or trusted backup. Do not recreate them from table names or guesswork.
+
+### 10.3 Reconciliation arithmetic
+
+- Branch files: 18.
+- Exact timestamp-version matches: 4.
+- Semantic counterpart candidates with different versions: 6.
+- Branch files with no clearly matching live record: 8.
+- Live applied-history records: 13.
+- Live records without exact version matches: 9 (six candidates plus three missing source artifacts).
+
+### 10.4 Important implementation guardrails
+
+- MFA remains a trust, directory and service-coordination platform, not a bank, wallet, payment processor, custodian or escrow holder.
+- Transaction tracking is tracking-only; escrow fields are readiness metadata only; commission records remain non-payable.
+- Preserve `simulation_only=true`, `funds_held=false`, `release_executed=false`, and `payable=false` invariants.
+- No provider payment execution, CFG balance movement, JAKAY wallet access, funds custody or settlement may be introduced through these migrations.
+- No migration, data cleanup, grant change, Auth setting change or production deployment was performed as part of this update.
