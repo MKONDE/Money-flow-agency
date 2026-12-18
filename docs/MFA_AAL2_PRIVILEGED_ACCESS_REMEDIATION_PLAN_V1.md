@@ -148,3 +148,10 @@ Before drafting an executable SQL migration:
 ## 8. Current decision
 
 **No database mutation is authorized or performed by this document.** The current live database remains unchanged. The next safe code task is to prepare policy SQL and automated negative/positive tests in the feature branch only, then request approval before any live migration.
+
+
+## 9. Current-head code verification update
+
+The exact current branch-head `src/app/agents/page.tsx` was fetched and inspected after the original V2 audit note. It selects only `id,brand_name,description,country_code,region,city,services,languages,logo_url`, all present in the live `public_agent_directory` table. It logs query errors and renders an explicit unavailable state. Therefore the previously documented public-directory query/schema mismatch is **not an active defect in the current head** and must not be implemented as a schema migration or by exposing private agent fields.
+
+The directory P1 item is closed for the current code/schema pair, subject to runtime smoke testing. The outstanding P1 focus remains database-level AAL2 enforcement for Super Admin policy branches.
