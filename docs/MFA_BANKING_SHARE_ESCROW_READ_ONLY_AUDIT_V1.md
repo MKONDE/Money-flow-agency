@@ -203,3 +203,33 @@ Read-only checks performed:
 ### Scope boundary
 
 This audit has not established that the missing components never existed in another repository, deleted branch, inaccessible commit, or old deployment. It establishes only that they were not recovered from the currently visible branch refs, current PR #2 changed-file inventory, and searches performed here. No application code, database, migration, PR state, merge state, or deployment was changed by this investigation.
+
+
+## 11. Historical source recovery — bank catalogue, logos and transfer routes (2026-12-18)
+
+### Verified recovery
+- The historical `src/app/send-money/bank-transfer/page.tsx` was fetched at commit `86b606bc92e2fce84861d87cc058eb42e5be3872` and on `feature/mfa-foundation-audit-v1`. Both expose the same DEMO implementation.
+- The historical page's static bank-name list is CRDB Bank, NMB Bank, NBC, Exim Bank, Absa Bank, Stanbic Bank and Other. This is a UI list only; it does not prove partner agreements, verified catalogue records, official logo assets or provider connectivity.
+- The page supported Tanzania, Kenya, Rwanda, Burundi and Uganda, and offered Self-Service and Agent-Assisted modes. It generated an `MFA-DEMO-...` reference and explicitly stated that no money was sent, bank authorization was not performed and settlement was not performed.
+- Commit `04167bf3a3cadf9de307da3a6ccaf407870131d2` intentionally disabled the fake-receipt route. Preserve the current safety redirect; do not restore the DEMO page or its receipt behavior.
+
+### Not recovered in inspected source
+- No dedicated `src/app/send-money/bank-to-mobile/page.tsx` or `bank-to-bank/page.tsx` was found on the inspected feature/base refs.
+- No `public/banks`, `public/bank-logos` or `public/logos` directory was found at the inspected refs. These targeted path checks do not rule out differently named assets or assets in an external design/deployment system.
+- GitHub commit searches for bank logos, bank catalogue, bank-to-mobile, mobile-to-bank, bank transfer, CRDB/NMB, share trading and escrow returned no matching commits in the connector search results. GitHub code-search queries also returned no indexed matches. Search/index coverage is limited; empty results are not proof that no deleted or inaccessible historical work ever existed.
+- The branch search currently surfaced `main`, `feature/mfa-foundation-audit-v1` and `feature/agent-trust-capital-commission-v1`; targeted branch-name searches for bank, share, payment, mobile, archive, old and legacy did not surface additional matching refs. This does not rule out deleted refs, inaccessible repositories, old deployments or external files.
+- No historical Bank-to-Mobile or Mobile-to-Bank implementation has been verified. Mobile-to-Bank remains an owner-approved new route specification, not a recovered feature.
+
+### Disposition
+1. **KEEP:** current provider-catalogue foundations and the safety-disabled Bank Transfer route.
+2. **RESTORE:** no bank-logo bundle, verified bank catalogue or Bank-to-Mobile source is safe to restore from the evidence inspected so far.
+3. **IMPROVE:** only after separately verifying provider identity, official brand assets/usage rights, countries, corridors and integration status.
+4. **ADD — SPEC FIRST:** define Bank-to-Mobile and Mobile-to-Bank as distinct provider-coordinated routes; do not label them live.
+5. **DEFER:** live bank transfers, provider execution, share trading and escrow release until legal/partner/security/owner gates pass.
+
+### Evidence links
+- [Historical Bank Transfer DEMO source](https://github.com/MKONDE/Money-flow-agency/blob/86b606bc92e2fce84861d87cc058eb42e5be3872/src/app/send-money/bank-transfer/page.tsx)
+- [Safety-disable commit](https://github.com/MKONDE/Money-flow-agency/commit/04167bf3a3cadf9de307da3a6ccaf407870131d2)
+- [Current feature branch audit](https://github.com/MKONDE/Money-flow-agency/blob/feature/agent-trust-capital-commission-v1/docs/MFA_BANKING_SHARE_ESCROW_READ_ONLY_AUDIT_V1.md)
+
+**Conclusion:** the only bank-route source recovered in this pass is a clearly labelled Bank-to-Bank DEMO page. The bank names are static text, not a verified partner catalogue. No official bank-logo asset set, dedicated Bank-to-Mobile page, or Mobile-to-Bank historical implementation was recovered. Do not recreate these and claim they were restored.
