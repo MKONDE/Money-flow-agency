@@ -178,3 +178,28 @@ Source commits:
 - Safety disable: https://github.com/MKONDE/Money-flow-agency/commit/04167bf3a3cadf9de307da3a6ccaf407870131d2
 
 Next investigation: continue through earlier branch/PR and deployment history for any distinct Bank-to-Mobile UI, official bank logo assets, and any older share/issuer/broker/escrow source. Do not reconstruct missing features from the old demo list.
+
+
+## 13. Additional PR / branch history investigation — 2026-12-18
+
+Read-only checks performed:
+- Searched visible repository branch names for `bank`, `share`, and `feature`. The only visible feature branches returned were `feature/agent-trust-capital-commission-v1` and `feature/mfa-foundation-audit-v1`; no bank/share-named branch was returned.
+- Reviewed PR #2 changed-file inventory. It contains the current bank-transfer route and banking/share/escrow audit documentation, but no separate Bank-to-Mobile page, bank-logo asset catalogue, share/issuer/broker module or escrow execution module.
+- Reviewed PR #2 comments for owner scope and safety approvals. The existing instruction remains: continue only on the existing feature branch; no new branch/PR, no merge, no live DB writes/migrations and no production deployment.
+- Commit-message searches for `bank-to-mobile`, `Bank to Mobile`, `bank logos`, `share trading`, `shares`, `broker`, `issuer` and `escrow` returned no matching commits in the connector's search results. This is a search limitation, not proof that older deleted/unreachable history never existed.
+- The Vercel deployment-history query for the supplied time window returned zero records; this does not establish that no earlier deployments existed. We have not inspected source files from a confirmed older deployment in this step.
+
+### Updated evidence classification
+
+| Capability | Evidence now available | Safe disposition |
+|---|---|---|
+| Bank-to-Bank | Historical demo page recovered at commit `86b606b...`; disabled at `04167bf...` | Preserve requirements; redesign as partner-readiness/tracking workflow, do not restore demo receipt |
+| Bank-to-Mobile | Not found in current branch/PR #2 inventory or commit search | Keep as approved required route; historical source recovery pending |
+| Mobile-to-Bank | Owner-confirmed requirement, separately recorded in this audit | Include as a distinct route in the service architecture |
+| Bank directory / logos | Historical demo contained bank-name labels only; no verified logo asset catalogue found | Do not claim official partner status or integrations; recover exact assets if a source is provided/found |
+| Share Trading | No module found in current branch tree or PR #2 changed-file inventory; commit search returned no matches | Keep as planned module subject to legal/licensed partner architecture; no trading or order execution |
+| Escrow | Readiness/metadata only in current evidence; no custody or release execution | Keep coordination metadata only; funds held/released by authorized provider, not MFA |
+
+### Scope boundary
+
+This audit has not established that the missing components never existed in another repository, deleted branch, inaccessible commit, or old deployment. It establishes only that they were not recovered from the currently visible branch refs, current PR #2 changed-file inventory, and searches performed here. No application code, database, migration, PR state, merge state, or deployment was changed by this investigation.
