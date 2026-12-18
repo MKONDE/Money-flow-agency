@@ -194,3 +194,22 @@ Recover their original SQL from the source deployment, CI artifact, old commit, 
 - Preserve `simulation_only=true`, `funds_held=false`, `release_executed=false`, and `payable=false` invariants.
 - No provider payment execution, CFG balance movement, JAKAY wallet access, funds custody or settlement may be introduced through these migrations.
 - No migration, data cleanup, grant change, Auth setting change or production deployment was performed as part of this update.
+
+
+### 10.5 Read-only grant audit and migration-source correction
+
+A read-only inspection of the live legacy request tables found:
+- RLS is enabled on both `service_requests` and `service_request_events`.
+- `service_requests` currently grants broad table privileges to `anon` and `authenticated`.
+- `service_request_events` currently grants broad table privileges to `authenticated`, including DELETE, UPDATE, TRUNCATE, REFERENCES and TRIGGER.
+- Existing policies include customer/participant reads and inserts, plus admin update/all policies. No triggers were present on either inspected table at the time of the query.
+
+The first draft of branch migration `20261101134000_mfa_legacy_demo_request_security_hardening.sql` only revoked selected UPDATE/DELETE privileges from `authenticated`. That was insufficient: PostgreSQL table privileges such as TRUNCATE, REFERENCES and TRIGGER are not controlled by RLS, and the remaining grants would have survived.
+
+**Source correction committed:** the migration now revokes all table privileges from `public`, `anon` and `authenticated` on both tables, then grants only:
+- `service_requests`: SELECT, INSERT, and column-limited UPDATE on `request_status, assigned_agent_id`.
+- `service_request_events`: SELECT and INSERT only.
+
+This is a source-file correction on the feature branch only. It has **not** been applied to Supabase. The migration still requires SQL review and behavior tests for anon, customer, assigned verified agent, unrelated user, and AAL2 super-admin before any separate approval to apply it. In particular, test the SECURITY INVOKER RPC's SELECT/UPDATE path and the trigger's admin bypass/agent transition restrictions.
+
+The live catalog inspection was read-only; no grants, policies, triggers, data or Auth settings were changed.
