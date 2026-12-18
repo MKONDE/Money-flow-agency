@@ -99,9 +99,10 @@ grant execute on function public.agent_update_service_request(uuid,text,text) to
 do $$
 begin
   if to_regclass('public.service_requests') is not null then
-    execute 'revoke all on public.service_requests from public,anon';
+    -- Revoke every table-level privilege first. RLS does not restrict TRUNCATE,
+    -- REFERENCES or TRIGGER privileges, so a partial UPDATE/DELETE revoke is insufficient.
+    execute 'revoke all on public.service_requests from public,anon,authenticated';
     execute 'grant select,insert on public.service_requests to authenticated';
-    execute 'revoke update on public.service_requests from authenticated';
     execute 'grant update(request_status,assigned_agent_id) on public.service_requests to authenticated';
 
     execute 'drop policy if exists service_requests_admin_update on public.service_requests';
@@ -115,8 +116,8 @@ begin
   end if;
 
   if to_regclass('public.service_request_events') is not null then
-    execute 'revoke all on public.service_request_events from public,anon';
-    execute 'revoke update,delete on public.service_request_events from authenticated';
+    -- Event history is append-only for authenticated users: SELECT and INSERT only.
+    execute 'revoke all on public.service_request_events from public,anon,authenticated';
     execute 'grant select,insert on public.service_request_events to authenticated';
     execute 'drop policy if exists request_events_admin_all on public.service_request_events';
     execute 'create policy request_events_admin_all on public.service_request_events for all to authenticated using ((select private.current_mfa_role())=''super_admin'' and (select auth.jwt()->>''aal'')=''aal2'') with check ((select private.current_mfa_role())=''super_admin'' and (select auth.jwt()->>''aal'')=''aal2'')';
