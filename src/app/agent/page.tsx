@@ -29,7 +29,7 @@ export default async function AgentPortalPage(){
   <div className="section-kicker">AGENT PORTAL</div><h1 style={{fontSize:42}}>Welcome, {agent.brand_name}</h1><p className="form-note">Your private agent workspace.</p>
   <div className="portal-grid" style={{marginTop:30}}>
    <div className="portal-tile"><strong>Application status</strong><span>{agent.status.toUpperCase()} — public listing requires MFA approval.</span></div>
-   <div className="portal-tile"><strong>Trust classification</strong><span>{(trust?.trust_level??"independent_agent").replaceAll("_"," ").toUpperCase()} · {(trust?.badge_status??"active").toUpperCase()}</span></div>
+   <div className="portal-tile"><strong>Trust classification</strong><span>{(trust?.trust_level??"independent_agent").replaceAll("_"," ").toUpperCase()} · {(trust?.badge_status??"not_issued").replaceAll("_"," ").toUpperCase()}</span></div>
    <div className="portal-tile"><strong>Transaction permissions</strong><span>Tracking-only V1. No real money movement, custody or payouts.</span></div>
   </div>
   <div style={{marginTop:16}}><AgentPresenceToggle agentId={agent.id} initialOnline={agent.is_online} initialContactConsent={agent.public_contact_consent}/></div>
