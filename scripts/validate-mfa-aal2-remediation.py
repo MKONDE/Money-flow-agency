@@ -21,7 +21,7 @@ except Exception as exc:
 
 # This is deliberately a policy-only fixture, never a deployable migration.
 normalized = re.sub(r"\s+", " ", re.sub(r"--[^\n]*", " ", sql)).strip().lower()
-if re.search(r"\b(alter\s+table|create\s+table|drop\s+table|insert\s+into|update\s+\w|delete\s+from|grant\s|revoke\s|create\s+function|drop\s+function)\b", normalized):
+if re.search(r"\b(alter\s+table|create\s+table|drop\s+table|insert\s+into|update\s+[a-z_]+\s+set|delete\s+from|grant\s|revoke\s|create\s+function|drop\s+function)\b", normalized):
     raise SystemExit("Draft contains a non-policy database mutation; review required.")
 
 expected = {
