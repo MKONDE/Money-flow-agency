@@ -155,3 +155,15 @@ Before drafting an executable SQL migration:
 The exact current branch-head `src/app/agents/page.tsx` was fetched and inspected after the original V2 audit note. It selects only `id,brand_name,description,country_code,region,city,services,languages,logo_url`, all present in the live `public_agent_directory` table. It logs query errors and renders an explicit unavailable state. Therefore the previously documented public-directory query/schema mismatch is **not an active defect in the current head** and must not be implemented as a schema migration or by exposing private agent fields.
 
 The directory P1 item is closed for the current code/schema pair, subject to runtime smoke testing. The outstanding P1 focus remains database-level AAL2 enforcement for Super Admin policy branches.
+
+## 10. Draft SQL and automated static validation added
+
+The following artifacts were added on this feature branch:
+
+- `docs/MFA_AAL2_PRIVILEGED_ACCESS_REMEDIATION_DRAFT_V1.sql` — policy-only SQL fixture covering 24 currently identified policies. It is intentionally stored under `docs/`, not `supabase/migrations/`, and is not executable deployment history.
+- `scripts/validate-mfa-aal2-remediation.py` — static test that parses the SQL with `pglast`, checks the expected 24 policy names, verifies every created policy contains both the AAL2 and Super Admin role predicates, checks that mixed self/participant policies retain an `auth.uid()` branch, and rejects non-policy mutation statements.
+- `.github/workflows/ci.yml` — CI now runs the static policy-draft validator after the existing migration parser. The test makes no database connection.
+
+This is a review fixture, not yet a migration. The policy inventory and draft still require a disposable/staging test with AAL1/AAL2 Customer/Agent/Super Admin identities, exact policy equivalence review, migration-history reconciliation, verified backup/PITR, and explicit approval before any live database change.
+
+The existing `mfa_review_agent_application` and `agent_update_service_request` RPC bodies were not modified. Existing AAL2 country-office, country-representative, agent-location and global-presence policies were not weakened. The demo-only request constraint remains intact.
