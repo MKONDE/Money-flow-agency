@@ -163,4 +163,62 @@ begin
 end;
 $$;
 
+
+-- Access-model assertions: confirms the expected policy/grant surface exists.
+-- These are catalog checks only; they do not replace authenticated role-based integration tests.
+do $
+declare
+  v_missing text;
+begin
+  select string_agg(required.policy_name, ', ') into v_missing
+  from (values
+    ('mfa_trust_owner_read'),
+    ('mfa_capital_owner_read'),('mfa_capital_owner_insert'),('mfa_capital_owner_update'),
+    ('mfa_guarantee_owner_read'),('mfa_guarantee_owner_insert'),
+    ('mfa_transactions_customer_read'),('mfa_transactions_agent_read'),
+    ('mfa_transactions_customer_insert'),('mfa_transactions_agent_update'),
+    ('mfa_transaction_history_owner_read'),
+    ('mfa_disputes_owner_read'),('mfa_disputes_owner_insert'),
+    ('mfa_escrow_owner_read'),('mfa_escrow_customer_confirm'),
+    ('mfa_commission_entries_agent_read'),
+    ('mfa_referral_entries_owner_read')
+  ) as required(policy_name)
+  where not exists(select 1 from pg_catalog.pg_policy p where p.polname=required.policy_name);
+  if v_missing is not null then
+    raise exception 'Missing agent/customer ownership policies: %', v_missing;
+  end if;
+
+  if has_table_privilege('anon','public.mfa_agent_capital_profiles','SELECT')
+    or has_table_privilege('anon','public.mfa_agent_guarantees','SELECT')
+    or has_table_privilege('anon','public.mfa_transactions','SELECT')
+    or has_table_privilege('anon','public.mfa_commission_entries','SELECT') then
+    raise exception 'Anon must not have access to private capital, guarantee, transaction or commission records';
+  end if;
+
+  if has_table_privilege('authenticated','public.mfa_commission_entries','INSERT')
+    or has_table_privilege('authenticated','public.mfa_commission_entries','UPDATE')
+    or has_table_privilege('authenticated','public.mfa_commission_entries','DELETE')
+    or has_table_privilege('authenticated','public.mfa_referral_commission_entries','INSERT')
+    or has_table_privilege('authenticated','public.mfa_referral_commission_entries','UPDATE')
+    or has_table_privilege('authenticated','public.mfa_referral_commission_entries','DELETE') then
+    raise exception 'Commission ledgers must remain read-only to authenticated clients';
+  end if;
+
+  if not exists(select 1 from pg_catalog.pg_class c
+    join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relname='mfa_agent_exposure_summary'
+      and c.relkind='v' and coalesce(c.reloptions,'{}') @> array['security_invoker=true'])
+    or not exists(select 1 from pg_catalog.pg_class c
+    join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relname='mfa_revenue_summary'
+      and c.relkind='v' and coalesce(c.reloptions,'{}') @> array['security_invoker=true']) then
+    raise exception 'Sensitive summary views must use security_invoker=true';
+  end if;
+
+  if has_function_privilege('anon','public.mfa_update_referral_commission_settings(numeric,integer,boolean)','EXECUTE') then
+    raise exception 'Anon must not execute referral commission settings RPC';
+  end if;
+end;
+$;
+
 select 'MFA Agent Trust, Capital & Commission schema smoke tests passed.' as test_result;
