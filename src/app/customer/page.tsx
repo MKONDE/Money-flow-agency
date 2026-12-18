@@ -25,8 +25,8 @@ export default async function CustomerDashboardPage() {
   const details = user.user_metadata ?? {};
   const modules = [
     ["Service Requests", "/help", "Contact MFA support while the verified service-request workflow is being prepared."],
-    ["Transaction Tracking", "/transactions", "Tracking access is currently paused pending removal of the simulation-only database restriction."],
-    ["Transaction Status", "/transactions", "Status tracking will open when the non-demo tracking workflow is approved."],
+    ["Transaction Tracking", "/transactions", "Transaction tracking is being prepared. No transaction history is available yet."],
+    ["Transaction Status", "/transactions", "Status tracking will become available when the approved tracking service is active."],
     ["Disputes", "/help", "Contact support; customer dispute access is not yet enabled."],
     ["Notifications", "/help", "Contact support for account and service updates."],
     ["Help & Support", "/help", "Contact MFA support and review help information."],
