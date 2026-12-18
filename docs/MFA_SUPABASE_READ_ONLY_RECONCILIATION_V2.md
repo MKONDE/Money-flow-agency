@@ -30,9 +30,9 @@ Its live columns are:
 - `id`, `brand_name`, `description`, `country_code`, `region`, `city`
 - `services`, `languages`, `logo_url`, `synced_at`
 
-The directory query expectations previously found in branch code include `is_online`, `payment_networks`, `public_phone`, and `public_email`. Those four columns are absent from the live directory table. Some related values exist on `agent_profiles` (for example `is_online`, `payment_networks`, `public_email`, and `phone`), but they are not columns of the public directory table. `public_phone` is absent from the inspected `agent_profiles` schema too.
+**Correction from exact current-head source verification:** the current `src/app/agents/page.tsx` (blob `abe7caa3e9735c3b4f2e71e52ff8c67346a2ced2`) selects only the nine live columns listed above: `id,brand_name,description,country_code,region,city,services,languages,logo_url`. It does not select `is_online`, `payment_networks`, `public_phone`, or `public_email`. Therefore the previously reported directory SELECT/schema mismatch is **not present in the current branch-head page**. The live table still lacks those optional fields, but the current query aligns with the schema.
 
-**Impact:** the current public directory query can fail or omit data if it selects those missing fields. Do not solve this by exposing private agent profile fields indiscriminately. First decide which contact fields have explicit public consent, then reconcile the directory projection and query together.
+The page also logs query errors and sets an unavailable state rather than presenting an error as a successful empty search. Keep this behavior. Do not add private agent profile contact fields to the public directory without explicit consent and a separately reviewed public projection.
 
 ## 4. RLS and privileged access findings
 
