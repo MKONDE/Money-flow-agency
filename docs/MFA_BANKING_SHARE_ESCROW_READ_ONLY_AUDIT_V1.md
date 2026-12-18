@@ -97,3 +97,37 @@ This is a reconciliation gap, not authorization to declare that the owner's earl
 6. Only then propose isolated implementation commits and preview validation.
 
 **Audit conclusion:** Banking/provider foundations and tracking-only escrow metadata exist, but the reviewed branch does not evidence live bank transfer execution, complete agent payment-method management, Share Trading, or live Escrow. Recovery of the owner's reported earlier bank catalogue and routes is a required next step before any new build.
+
+## 10. Additional PR and branch-history reconciliation — 2026-12-18
+
+A read-only inspection of repository branch search returned exactly three visible branches: `main`, `feature/mfa-foundation-audit-v1`, and `feature/agent-trust-capital-commission-v1`. A follow-up page returned no additional branches. Searches for branch names containing `bank` or `share` returned none. This is the current visible branch inventory, not proof that deleted branches or inaccessible refs never existed.
+
+PR #2 (Draft, open, unmerged) describes the current feature branch as including provider catalogue foundations and DEMO-facing customer request/transaction/bank-transfer UI that is disabled or redirected. It explicitly states these are not live provider integrations. The PR's owner continuation authorization requires work to remain branch-only and prohibits live database writes/migrations, merges, production deployment, and new Vercel deployments without further approval.
+
+The PR history also records that the current Bank Transfer page was disabled because the former UI generated a fake DEMO receipt. This confirms the safety reason for the redirect; it does not establish that Bank-to-Bank and Bank-to-Mobile were never implemented elsewhere.
+
+GitHub code-search queries for `bank transfer`, `bank-to-mobile`, `bank to bank`, `payment_partners`, `share trading`, `escrow` and `bank logo` returned no indexed matches. Because GitHub code search may be limited to the default-branch index and may not cover historical or deleted files, these empty results are not evidence of historical non-existence.
+
+PR #2's latest Vercel bot comment (2026-12-18) reports a Ready preview deployment for the current project. This is evidence of a preview status only; it does not prove the financial modules are implemented or tested, and no new deployment was initiated during this audit.
+
+The PR comments additionally record the owner-approved scope and safety invariants: MFA remains a service/agent coordination platform, not a bank or customer wallet; no custody, payment execution, escrow holding/release or payout execution; commission split remains Agent 70% / MFA 20% / Operations-Risk Reserve 10% from eligible commissionable fees only; no CFG database/API/wallet dependency. These constraints remain in force while designing the requested Banking, Share Trading and Escrow additions.
+
+### History reconciliation result
+
+| Area | Verified current evidence | Decision |
+|---|---|---|
+| Bank Transfer | Current route redirects; former fake DEMO receipt intentionally disabled | Keep safety redirect until a real authorized provider flow is designed and tested |
+| Bank-to-Bank | Not evidenced in current branch tree or indexed code search | Historical recovery still required; do not recreate yet |
+| Bank-to-Mobile | Not evidenced in current branch tree or indexed code search | Historical recovery still required; do not recreate yet |
+| Bank catalogue / logos | Provider catalogue foundations exist; actual bank catalogue/assets not verified | Locate source assets and prior implementation before restoration |
+| Provider integrations | No API/Edge Function execution evidence in reviewed branch | Defer live integration; catalogue status must be explicit |
+| Share Trading | No issuer, broker, primary/secondary market module evidenced | Additive specification only; implementation deferred pending legal/licensing design |
+| Escrow | Tracking/readiness metadata only | Keep metadata-only; funds remain with authorized provider |
+| Branch / PR state | Three visible branches; PR #2 Draft and unmerged | Continue only on existing feature branch; no merge/rebase |
+
+### Remaining evidence needed
+
+1. Inspect commit ancestry and historical file paths for removed bank screens/assets, including the base branch and prior commits referenced by PR #2.
+2. Inspect the Vercel deployment's source commit and earlier deployment history, if accessible, to identify whether the missing screens were once deployed.
+3. Inspect historical pull requests/commits and recover exact file paths, asset names and behavior before preparing a restoration patch.
+4. If the source cannot be found in repository history or deployment artifacts, report that limitation and ask the owner to provide the original source/screenshot/reference rather than inventing a replacement.
