@@ -131,3 +131,25 @@ The PR comments additionally record the owner-approved scope and safety invarian
 2. Inspect the Vercel deployment's source commit and earlier deployment history, if accessible, to identify whether the missing screens were once deployed.
 3. Inspect historical pull requests/commits and recover exact file paths, asset names and behavior before preparing a restoration patch.
 4. If the source cannot be found in repository history or deployment artifacts, report that limitation and ask the owner to provide the original source/screenshot/reference rather than inventing a replacement.
+
+
+## 11. Owner-confirmed transfer direction expansion — 2026-12-18
+
+The owner explicitly confirms that Mobile-to-Bank must also be included. Banking transfer service taxonomy must therefore contain three separate directions:
+
+1. **Bank-to-Bank:** transfer from a bank account to another bank account.
+2. **Bank-to-Mobile:** transfer from a bank account to a mobile-money account/number.
+3. **Mobile-to-Bank:** transfer from a mobile-money account/number to a bank account.
+
+These are separate service routes and must not be collapsed into a generic transfer screen. Each route must resolve country, corridor, source provider, destination provider, supported currency, account/phone format, limits, fees, customer disclosures, authentication requirements, provider availability and transaction status independently.
+
+For Mobile-to-Bank, the source mobile-money provider must authorize and confirm the debit/transfer, while the destination bank or receiving partner must confirm credit where that confirmation is available. MFA may coordinate a provider-hosted handoff or approved API and record verified status references; it must not infer success from a user screenshot, create a fake receipt, debit an account itself, or mark settlement complete without authoritative provider evidence.
+
+Until contracts, APIs, compliance approval and security tests exist, all three directions remain catalogue/specification/readiness items rather than executable live transfers. Do not reactivate the disabled fake-receipt Bank Transfer UI.
+
+| Transfer route | Direction | Current branch evidence | Next action |
+|---|---|---|---|
+| Bank-to-Bank | Bank account → Bank account | Not evidenced as a live executable route | Recover prior UI if verifiable; otherwise specification only |
+| Bank-to-Mobile | Bank account → Mobile money | Not evidenced as a live executable route | Recover prior UI if verifiable; otherwise specification only |
+| Mobile-to-Bank | Mobile money → Bank account | Newly confirmed owner requirement; not evidenced as implemented | Include in service taxonomy and future provider-readiness design |
+
