@@ -153,3 +153,28 @@ Until contracts, APIs, compliance approval and security tests exist, all three d
 | Bank-to-Mobile | Bank account → Mobile money | Not evidenced as a live executable route | Recover prior UI if verifiable; otherwise specification only |
 | Mobile-to-Bank | Mobile money → Bank account | Newly confirmed owner requirement; not evidenced as implemented | Include in service taxonomy and future provider-readiness design |
 
+
+
+## 12. Historical Bank-to-Bank source recovered — 2026-12-18
+
+A historical version of `src/app/send-money/bank-transfer/page.tsx` was recovered at commit `86b606bc92e2fce84861d87cc058eb42e5be3872` (immediately before the safety-disable commit `04167bf3a3cadf9de307da3a6ccaf407870131d2`).
+
+Verified historical behavior:
+- The screen was titled **Bank-to-Bank Transfer**.
+- Its static bank choices were CRDB Bank, NMB Bank, NBC, Exim Bank, Absa Bank, Stanbic Bank and Other.
+- It included Tanzania, Kenya, Rwanda, Burundi and Uganda country choices.
+- It offered Self-Service and Agent-Assisted choices.
+- Submitting created a random `MFA-DEMO-...` reference and explicitly stated that no money was sent; the generated receipt marked bank authorization and settlement as not performed.
+- Commit `04167bf3a3cadf9de307da3a6ccaf407870131d2` replaced the page with a redirect because it generated a fake DEMO receipt.
+
+Conclusion:
+- **Bank-to-Bank UI existed historically**, but the recovered implementation was a simulation/demo only, not a live bank integration. Do not restore that code or its receipt behavior.
+- The historical bank-name list is evidence of labels used in that demo, not proof of a verified bank partner catalogue, official logos, API access, contracts or supported live corridors.
+- Bank-to-Mobile and a separate bank-logo catalogue have not yet been recovered from verified source history.
+- Mobile-to-Bank remains an owner-confirmed new requirement, not an evidenced historical implementation.
+
+Source commits:
+- Historical demo screen: https://github.com/MKONDE/Money-flow-agency/blob/86b606bc92e2fce84861d87cc058eb42e5be3872/src/app/send-money/bank-transfer/page.tsx
+- Safety disable: https://github.com/MKONDE/Money-flow-agency/commit/04167bf3a3cadf9de307da3a6ccaf407870131d2
+
+Next investigation: continue through earlier branch/PR and deployment history for any distinct Bank-to-Mobile UI, official bank logo assets, and any older share/issuer/broker/escrow source. Do not reconstruct missing features from the old demo list.
