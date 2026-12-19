@@ -74,7 +74,6 @@ for name in (
     "agent_profiles_admin_or_owner_read",
     "agent_listings_read_published",
     "confirmations_participant_read",
-    "partner_services_read_enabled",
     "payment_partners_read_approved",
     "profiles_read_self_or_admin",
     "receipts_participant_read",
@@ -86,5 +85,13 @@ for name in (
     body = next(body for policy, body in created if policy.lower() == name)
     if "auth.uid()" not in body:
         raise SystemExit(f"{name}: expected self/participant access branch was lost")
+
+# Enabled partner services are intentionally visible to signed-in users;
+# this catalogue branch is enabled=true, not an auth.uid() owner branch.
+partner_services_body = next(
+    body for policy, body in created if policy.lower() == "partner_services_read_enabled"
+).lower()
+if not re.search(r"\\benabled\\s*=\\s*true\\b", partner_services_body):
+    raise SystemExit("partner_services_read_enabled: expected enabled-service visibility branch was lost")
 
 print(f"MFA AAL2 policy draft tests passed: {len(statements)} SQL statements parsed; {len(created)} policies checked; no non-policy mutations.")
