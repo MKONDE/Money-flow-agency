@@ -91,7 +91,7 @@ for name in (
 partner_services_body = next(
     body for policy, body in created if policy.lower() == "partner_services_read_enabled"
 ).lower()
-if not re.search(r"\\benabled\\s*=\\s*true\\b", partner_services_body):
+if not re.search(r"\benabled\s*=\s*true\b", partner_services_body):
     raise SystemExit("partner_services_read_enabled: expected enabled-service visibility branch was lost")
 
 print(f"MFA AAL2 policy draft tests passed: {len(statements)} SQL statements parsed; {len(created)} policies checked; no non-policy mutations.")
