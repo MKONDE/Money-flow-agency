@@ -37,6 +37,7 @@ expected = {
     "partner_services_admin_all",
     "partner_services_read_enabled",
     "payment_partners_admin_all",
+    "payment_partners_read_approved",
     "profiles_read_self_or_admin",
     "receipts_admin_all",
     "receipts_participant_read",
