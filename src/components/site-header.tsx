@@ -37,7 +37,6 @@ export function SiteHeader() {
       </div>
       <nav id="mobile-primary-navigation" className={`mobile-nav${menuOpen ? " is-open" : ""}`} aria-label="Mobile navigation" aria-hidden={!menuOpen}>
         {links.map(([label, href]) => <Link href={href} key={href} tabIndex={menuOpen ? 0 : -1} onClick={closeMenu}>{label}</Link>)}
-        <Link href="/register" tabIndex={menuOpen ? 0 : -1} onClick={closeMenu}>Customer registration</Link>
         <Link href="/login" tabIndex={menuOpen ? 0 : -1} onClick={closeMenu}>Sign in</Link>
         <Link href="/become-agent" tabIndex={menuOpen ? 0 : -1} onClick={closeMenu}>Apply as an agent</Link>
       </nav>
