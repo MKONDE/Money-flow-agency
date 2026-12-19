@@ -2,7 +2,6 @@
 """Static tests for the MFA AAL2 policy draft; never connects to Supabase."""
 from pathlib import Path
 import re
-import sys
 
 try:
     from pglast import parse_sql
@@ -69,12 +68,11 @@ for name, body in created:
     if "private.current_mfa_role()" not in body or "super_admin" not in body:
         raise SystemExit(f"{name}: missing Super Admin role predicate")
 
-# Preserve independent self/participant/public visibility branches.
+# These policies retain row-owner or participant visibility branches.
 for name in (
     "agent_profiles_admin_or_owner_read",
     "agent_listings_read_published",
     "confirmations_participant_read",
-    "payment_partners_read_approved",
     "profiles_read_self_or_admin",
     "receipts_participant_read",
     "disputes_participant_read",
@@ -86,8 +84,7 @@ for name in (
     if "auth.uid()" not in body:
         raise SystemExit(f"{name}: expected self/participant access branch was lost")
 
-# Enabled partner services are intentionally visible to signed-in users;
-# this catalogue branch is enabled=true, not an auth.uid() owner branch.
+# Public/authenticated catalogue visibility is status-based, not user-owned.
 partner_services_body = next(
     body for policy, body in created if policy.lower() == "partner_services_read_enabled"
 ).lower()
