@@ -96,7 +96,7 @@ if not re.search(r"\benabled\s*=\s*true\b", partner_services_body):
 payment_partners_body = next(
     body for policy, body in created if policy.lower() == "payment_partners_read_approved"
 ).lower()
-if not re.search(r"\bapproval_status\s*=\s*'approved'\b", payment_partners_body):
+if not re.search(r"\bapproval_status\s*=\s*'approved'", payment_partners_body):
     raise SystemExit("payment_partners_read_approved: expected approved-partner visibility branch was lost")
 
 print(f"MFA AAL2 policy draft tests passed: {len(statements)} SQL statements parsed; {len(created)} policies checked; no non-policy mutations.")
