@@ -219,6 +219,6 @@ begin
     raise exception 'Anon must not execute referral commission settings RPC';
   end if;
 end;
-$;
+$$;
 
 select 'MFA Agent Trust, Capital & Commission schema smoke tests passed.' as test_result;
