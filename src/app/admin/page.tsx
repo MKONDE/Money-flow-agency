@@ -24,7 +24,7 @@ export default async function AdminPortalPage() {
     </div></div></section>;
   }
 
-  const [{ count: pending }, { count: verified }, { count: suspended }, { data: representatives }, { data: offices }, { data: agentLocations }, { data: applications, error: applicationsError }, { data: supportTickets, error: supportTicketsError }] = await Promise.all([
+  const [{ count: pending }, { count: verified }, { count: suspended }, { data: representatives }, { data: offices }, { data: agentLocations }, { data: applications, error: applicationsError }, { data: supportTickets, error: supportTicketsError }, { data: supportAgents, error: supportAgentsError }] = await Promise.all([
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "verified"),
     supabase.from("agent_profiles").select("*", { count: "exact", head: true }).eq("status", "suspended"),
@@ -32,7 +32,8 @@ export default async function AdminPortalPage() {
     supabase.from("country_offices").select("id,country_code,office_name,office_type,city,public_address,public_phone,verification_status,status,show_publicly").order("created_at",{ascending:false}),
     supabase.from("agent_location_profiles").select("id,agent_id,country_code,region,district,city,ward,neighbourhood,service_address,location_type,service_areas,public_listing_consent,review_status").order("created_at",{ascending:false}).limit(200),
     supabase.from("agent_profiles").select("id,brand_name,agent_type,status,country_code,region,city,phone,public_email,description,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(100),
-    supabase.from("support_tickets").select("id,reference_code,subject,description,status,created_at,requester_id").order("created_at", { ascending: false }).limit(100)
+    supabase.from("support_tickets").select("id,reference_code,subject,description,status,created_at,requester_id,assigned_to").order("created_at", { ascending: false }).limit(100),
+    supabase.from("agent_profiles").select("user_id,brand_name,country_code,city").eq("status","verified").order("brand_name",{ascending:true}).limit(500)
   ]);
 
   return <section className="content-section"><div className="container">
@@ -46,8 +47,8 @@ export default async function AdminPortalPage() {
     </div>
     <div className="content-card" style={{ marginTop: 22 }}>
       <h2 style={{ fontSize: 24 }}>Customer Support & Complaints</h2>
-      <p className="form-note">Live customer support queue. Update the case status; customers can see only their own requests. Super Admin AAL2 is required for this workspace.</p>
-      {supportTicketsError ? <p className="form-error">Support queue could not be loaded. Check the support_tickets migration and RLS.</p> : <SupportTicketAdminQueue initial={supportTickets ?? []} />}
+      <p className="form-note">Super Admin AAL2 queue. Assign cases only to verified MFA agents; customers and assigned agents receive scoped read access. Ticket history is append-only when the support history migration is applied.</p>
+      {supportTicketsError ? <p className="form-error">Support queue could not be loaded. Check the support_tickets migration and RLS.</p> : supportAgentsError ? <p className="form-error">Verified support agents could not be loaded; assignment is temporarily unavailable.</p> : <SupportTicketAdminQueue initial={supportTickets ?? []} agents={supportAgents ?? []} />}
     </div>
     <div className="content-card" style={{ marginTop: 22 }}>
       <h2 style={{ fontSize: 24 }}>Agent application verification</h2>
