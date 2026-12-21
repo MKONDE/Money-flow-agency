@@ -14,6 +14,17 @@ export default async function HelpPage() {
     ? await supabase.from("support_tickets").select("id,reference_code,subject,status,created_at").eq("requester_id", user.id).order("created_at", { ascending: false }).limit(20)
     : { data: [] };
 
+  // History is optional until the additive support-history migration is applied.
+  // A missing table must not break the existing customer help page.
+  const ticketIds = (tickets ?? []).map(ticket => ticket.id);
+  const { data: events } = user && supabase && ticketIds.length
+    ? await supabase.from("support_ticket_events").select("ticket_id,event_type,old_status,new_status,created_at").in("ticket_id", ticketIds).order("created_at", { ascending: true })
+    : { data: [] };
+  const historyByTicket = new Map<string, NonNullable<typeof events>>();
+  for (const event of events ?? []) {
+    historyByTicket.set(event.ticket_id, [...(historyByTicket.get(event.ticket_id) ?? []), event]);
+  }
+
   return (
     <>
       <section className="page-hero">
@@ -40,6 +51,21 @@ export default async function HelpPage() {
                   <strong>{ticket.subject}</strong>
                   <span>{ticket.reference_code} · {ticket.status.replaceAll("_", " ").toUpperCase()}</span>
                   <small>{new Date(ticket.created_at).toLocaleString()}</small>
+                  {historyByTicket.get(ticket.id)?.length ? (
+                    <div style={{ marginTop: 8 }}>
+                      <strong style={{ fontSize: 13 }}>Historia ya ombi</strong>
+                      {historyByTicket.get(ticket.id)?.map(event => (
+                        <p className="form-note" key={event.created_at + event.event_type}>
+                          {new Date(event.created_at).toLocaleString()} · {
+                            event.event_type === "created" ? "Ombi limefunguliwa"
+                            : event.event_type === "assigned" ? "Ombi limepangiwa mhudumu"
+                            : event.event_type === "status_and_assignment_changed" ? "Hali na mhudumu vimebadilishwa"
+                            : "Hali imebadilishwa"
+                          }{event.new_status ? " · " + event.new_status.replaceAll("_", " ").toUpperCase() : ""}
+                        </p>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               )) : <p className="form-note">Bado hujatuma ombi lolote la msaada.</p>}
             </div>
